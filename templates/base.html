@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Adivina_UdiNova_2026{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="video-wrapper">
+        <video autoplay muted loop playsinline class="bg-video" id="bgVideo">
+            <source src="{{ url_for('static', filename='video/videofondo.mp4') }}" type="video/mp4">
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">Adivina_UdiNova_2026</a>
+            <div class="nav-links">
+                <a href="/">Juego</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </div>
+    </nav>
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var video = document.getElementById('bgVideo');
+            video.currentTime = 5;
+        });
+    </script>
+</body>
+</html>

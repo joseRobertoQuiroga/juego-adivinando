@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Admin - {{ career.name }}{% endblock %}
+{% block content %}
+<div class="admin-container">
+    <a href="/admin" class="back-link">&larr; Volver al panel</a>
+    <h1>{{ career.name }}</h1>
+    <p class="subtitle">{{ career.description }}</p>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <div class="admin-section">
+        <div class="section-header">
+            <h2>Palabras clave</h2>
+            <button class="btn btn-primary" onclick="showModal('keyword-modal')">+ Nueva Palabra</button>
+        </div>
+        <div class="keyword-filters">
+            <span class="level-badge level-facil">Fácil: {{ data.counts.get('facil', 0) }}</span>
+            <span class="level-badge level-medio">Medio: {{ data.counts.get('medio', 0) }}</span>
+            <span class="level-badge level-dificil">Difícil: {{ data.counts.get('dificil', 0) }}</span>
+        </div>
+        <table class="keyword-table">
+            <thead>
+                <tr>
+                    <th>Palabra</th>
+                    <th>Contexto</th>
+                    <th>Nivel</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kw in data.keywords %}
+                <tr>
+                    <td class="word-cell">{{ kw.word }}</td>
+                    <td>{{ kw.context }}</td>
+                    <td><span class="level-badge level-{{ kw.level }}">{{ kw.level }}</span></td>
+                    <td class="actions-cell">
+                        <a href="/admin/keyword/{{ kw.id }}/edit" class="btn btn-sm btn-outline">Editar</a>
+                        <form method="POST" action="/admin/keyword/{{ kw.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar esta palabra?')">
+                            <button class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="empty-state">No hay palabras para esta carrera</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="keyword-modal" class="modal hidden">
+    <div class="modal-content">
+        <span class="modal-close" onclick="hideModal('keyword-modal')">&times;</span>
+        <h2>{% if edit_keyword %}Editar{% else %}Nueva{% endif %} Palabra</h2>
+        <form method="POST" action="{% if edit_keyword %}/admin/keyword/{{ edit_keyword.id }}/update{% else %}/admin/career/{{ career.id }}/keyword/create{% endif %}">
+            <div class="form-group">
+                <label for="word">Palabra clave</label>
+                <input type="text" id="word" name="word" class="form-input" value="{{ edit_keyword.word if edit_keyword else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="context">Contexto / Pista</label>
+                <textarea id="context" name="context" class="form-input" rows="2" required>{{ edit_keyword.context if edit_keyword else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="level">Nivel de dificultad</label>
+                <select id="level" name="level" class="form-select">
+                    <option value="facil" {{ 'selected' if edit_keyword and edit_keyword.level == 'facil' else '' }}>Fácil</option>
+                    <option value="medio" {{ 'selected' if edit_keyword and edit_keyword.level == 'medio' else '' }}>Medio</option>
+                    <option value="dificil" {{ 'selected' if edit_keyword and edit_keyword.level == 'dificil' else '' }}>Difícil</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ 'Actualizar' if edit_keyword else 'Crear' }}</button>
+                <button type="button" class="btn btn-outline" onclick="hideModal('keyword-modal')">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+{% if edit_keyword %}
+document.addEventListener('DOMContentLoaded', function() {
+    showModal('keyword-modal');
+});
+{% endif %}
+function showModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function hideModal(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+{% endblock %}

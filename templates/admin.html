@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Adivina_UdiNova_2026{% endblock %}
+{% block content %}
+<div class="admin-container">
+    <h1>Panel de Administración</h1>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <div class="admin-section">
+        <div class="section-header">
+            <h2>Participantes</h2>
+            <span class="badge-total">{{ participants_data.participants|length }} registrados</span>
+        </div>
+        <div class="participant-filters">
+            {% for type, count in participants_data.counts.items() %}
+            <span class="level-badge type-{{ type }}">{{ type }}: {{ count }}</span>
+            {% endfor %}
+        </div>
+        <div class="participant-table-wrap">
+            <table class="keyword-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Detalle</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in participants_data.participants[:20] %}
+                    <tr>
+                        <td class="word-cell">{{ p.name }}</td>
+                        <td><span class="level-badge type-{{ p.visitor_type }}">{{ p.visitor_type }}</span></td>
+                        <td>{{ p.subtype or '-' }}</td>
+                        <td>{{ p.created_at[:19] if p.created_at else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="empty-state">No hay participantes registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <div class="section-header">
+            <h2>Carreras Universitarias</h2>
+            <button class="btn btn-primary" onclick="showModal('career-modal')">+ Nueva Carrera</button>
+        </div>
+        <div class="career-list">
+            {% for item in careers_data %}
+            <div class="career-card">
+                <div class="career-info">
+                    <h3>{{ item.career.name }}</h3>
+                    <p>{{ item.career.description or 'Sin descripción' }}</p>
+                    <p class="career-stats">
+                        Palabras: {{ item.total_keywords }}
+                        {% for level, count in item.counts.items() %}
+                        <span class="level-badge level-{{ level }}">{{ level }}: {{ count }}</span>
+                        {% endfor %}
+                    </p>
+                </div>
+                <div class="career-actions">
+                    <a href="/admin/career/{{ item.career.id }}/keywords" class="btn btn-sm btn-secondary">Ver palabras</a>
+                    <a href="/admin/career/{{ item.career.id }}/edit" class="btn btn-sm btn-outline">Editar</a>
+                    <form method="POST" action="/admin/career/{{ item.career.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar esta carrera? Se borrarán todas sus palabras.')">
+                        <button class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <p class="empty-state">No hay carreras registradas. ¡Crea la primera!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div id="career-modal" class="modal hidden">
+    <div class="modal-content">
+        <span class="modal-close" onclick="hideModal('career-modal')">&times;</span>
+        <h2>{% if edit_career %}Editar{% else %}Nueva{% endif %} Carrera</h2>
+        <form method="POST" action="{% if edit_career %}/admin/career/{{ edit_career.id }}/update{% else %}/admin/career/create{% endif %}">
+            <div class="form-group">
+                <label for="name">Nombre de la carrera</label>
+                <input type="text" id="name" name="name" class="form-input" value="{{ edit_career.name if edit_career else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Descripción</label>
+                <textarea id="description" name="description" class="form-input" rows="3">{{ edit_career.description if edit_career else '' }}</textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ 'Actualizar' if edit_career else 'Crear' }}</button>
+                <button type="button" class="btn btn-outline" onclick="hideModal('career-modal')">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+{% if edit_career %}
+document.addEventListener('DOMContentLoaded', function() {
+    showModal('career-modal');
+});
+{% endif %}
+function showModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function hideModal(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+{% endblock %}

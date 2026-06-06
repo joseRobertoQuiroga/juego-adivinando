@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Adivina_UdiNova_2026 - Juego{% endblock %}
+{% block content %}
+<div class="game-container">
+    <div id="register-screen" class="screen">
+        <h1>Bienvenido a Adivina_UdiNova_2026</h1>
+        <p class="subtitle">Regístrate para comenzar a jugar</p>
+        <div class="setup-form">
+            <div class="form-group">
+                <label for="visitor-type">Tipo de visitante</label>
+                <select id="visitor-type" class="form-select">
+                    <option value="">-- Selecciona tu tipo --</option>
+                    <option value="docente">Docente</option>
+                    <option value="colegial">Estudiante Colegial</option>
+                    <option value="universitario">Estudiante Universitario</option>
+                    <option value="visitante">Visitante</option>
+                </select>
+            </div>
+            <div class="form-group" id="name-group">
+                <label for="visitor-name">Nombre</label>
+                <input type="text" id="visitor-name" class="form-input" placeholder="Tu nombre" autocomplete="off">
+            </div>
+            <div class="form-group hidden" id="subtype-group">
+                <label for="visitor-subtype" id="subtype-label">Subcategoría</label>
+                <div id="subtype-interno-wrapper" class="hidden">
+                    <select id="visitor-subtype-select" class="form-select">
+                        <option value="interno">Interno</option>
+                        <option value="externo">Externo</option>
+                    </select>
+                </div>
+                <input type="text" id="visitor-subtype" class="form-input hidden" placeholder="">
+            </div>
+            <button id="btn-register" class="btn btn-primary" disabled>Registrar y Jugar</button>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="screen hidden">
+        <h1>Adivina la palabra clave</h1>
+        <p class="subtitle" id="player-greeting"></p>
+        <div class="setup-form">
+            <div class="form-group">
+                <label for="career-select">Selecciona tu carrera</label>
+                <select id="career-select" class="form-select">
+                    <option value="">-- Elige una carrera --</option>
+                    {% for career in careers %}
+                    <option value="{{ career.id }}">{{ career.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Selecciona la dificultad</label>
+                <div class="level-buttons" id="level-buttons"></div>
+            </div>
+            <button id="btn-start" class="btn btn-primary" disabled>Comenzar partida</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div class="game-header">
+            <h2 id="game-info"></h2>
+            <p id="game-context" class="context-text"></p>
+            <p id="game-progress" class="progress-text"></p>
+            <p id="game-attempts" class="attempts-text"></p>
+        </div>
+        <div id="word-grid" class="word-grid"></div>
+        <div id="word-result-overlay" class="word-result-overlay hidden">
+            <div class="word-result-inner">
+                <div class="word-result-icon" id="word-result-icon"></div>
+                <div class="word-result-label" id="word-result-label"></div>
+                <div class="word-result-word" id="word-result-word"></div>
+            </div>
+        </div>
+        <div class="input-row">
+            <input type="text" id="guess-input" class="guess-input" autocomplete="off" maxlength="10">
+            <button id="btn-guess" class="btn btn-primary">Adivinar</button>
+        </div>
+        <p id="message" class="message"></p>
+        <button id="btn-play-again" class="btn btn-secondary hidden">Jugar de nuevo</button>
+    </div>
+
+    <div id="result-screen" class="screen hidden">
+        <div class="result-card">
+            <div id="result-icon" class="result-icon"></div>
+            <h1 id="result-title"></h1>
+            <p id="result-text"></p>
+            <button id="btn-restart" class="btn btn-primary">Jugar de nuevo</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}
